@@ -125,7 +125,7 @@ Every animation respects `prefers-reduced-motion`. Under reduced motion: no load
 
 ---
 
-# Starlit ✦ (second product, deployed on Netlify)
+# Starlit ✦ (second product, its own Vercel project)
 
 Personalised Valentine's / proposal gift websites for ₹99. A buyer fills a 5-step form (names, the day it started, up to 6 photos, a letter, 12 reasons, "open when" letters, coupons, the question), previews the real gift, pays by UPI, and once an admin approves the payment the gift goes live at `/for/<names>-<random>`.
 
@@ -142,11 +142,16 @@ The relationship length is computed live from the start date, so the page says "
 | `/for/[slug]` | A published gift |
 | `/admin/gifts` | Orders, stats, approve/reject, publish/unpublish, preview, delete |
 
-### Deploy Starlit on Netlify
-1. Run `supabase/migrations/20261211000000_starlit.sql` in the Supabase SQL editor (same project as IDENTITY).
-2. Netlify → **Add new site → Import from Git** → pick this repo. `netlify.toml` sets the build and `NEXT_PUBLIC_BRAND=starlit`.
-3. Environment variables (same values as Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_UPI_ID`, `NEXT_PUBLIC_UPI_NAME`, plus `NEXT_PUBLIC_LOVE_PRICE_INR=99` and `NEXT_PUBLIC_LOVE_SITE_URL=https://<your-site>.netlify.app`.
-4. Deploy. Your admin login is the same as IDENTITY's.
+### Deploy Starlit on Vercel (second project, same repo)
+1. Run `supabase/migrations/20261211000000_starlit.sql` in the Supabase SQL editor (same project as IDENTITY; it is self-contained and safe to re-run).
+2. Vercel → **Add New → Project** → import this same repo again, with a different project name (e.g. `starlit`).
+3. Environment variables: the same Supabase and UPI values as the IDENTITY project, plus
+   - `NEXT_PUBLIC_BRAND=starlit` (makes `/` the Starlit landing page)
+   - `NEXT_PUBLIC_LOVE_PRICE_INR=99`
+   - `NEXT_PUBLIC_LOVE_SITE_URL=https://<your-starlit-project>.vercel.app` (add after the first deploy, then redeploy)
+4. Deploy. Every push to `main` now redeploys both sites. Admin login is shared.
+
+Without a second project, Starlit is also available on the IDENTITY site under `/love`.
 
 ### The gift template
 `src/lib/starlit/template.ts` is generated from the original page by `scripts/starlit/build-template.py`, which swaps every personal detail for values from `window.STARLIT` (injected per order, JSON-escaped). three.js is served from `/public/starlit/vendor`, so gifts don't depend on a third-party CDN.

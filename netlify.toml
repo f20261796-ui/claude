@@ -1,8 +1,0 @@
-# Starlit on Netlify. Next.js is detected automatically (Netlify's Next.js runtime).
-[build]
-  command = "npm run build"
-  publish = ".next"
-
-[build.environment]
-  NODE_VERSION = "22"
-  NEXT_PUBLIC_BRAND = "starlit"
