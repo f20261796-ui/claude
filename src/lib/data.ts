@@ -3,6 +3,7 @@ import { randomBytes } from "crypto";
 import { supabaseAdmin, BUCKET_PRIVATE, BUCKET_PUBLIC } from "./supabase/admin";
 import type { PortfolioData } from "./portfolio-types";
 import type { DesignStyle, SubmissionInput } from "./schema";
+import { PROFILES } from "./profiles";
 
 export type CustomerStatus = "awaiting_payment" | "pending" | "approved" | "rejected";
 
@@ -186,6 +187,7 @@ async function uniqueSlug(name: string, customerId: string) {
   const db = supabaseAdmin();
   const { data } = await db.from("published_portfolios").select("slug, customer_id").like("slug", `${base}%`);
   const taken = new Set((data ?? []).filter((r) => r.customer_id !== customerId).map((r) => r.slug));
+  Object.keys(PROFILES).forEach((k) => taken.add(k)); // never hand out a hand-built profile's link
   if (!taken.has(base)) return base;
   for (let i = 2; i < 1000; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
   return `${base}-${randomBytes(3).toString("hex")}`;

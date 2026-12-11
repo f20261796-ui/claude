@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Portfolio from "@/components/portfolio/Portfolio";
 import { getPublishedBySlug } from "@/lib/data";
+import { getProfile } from "@/lib/profiles";
 import { portfolioUrl } from "@/lib/config";
 
 // Always read the current publication state (admin can unpublish at any time).
 export const dynamic = "force-dynamic";
 
-const load = cache((slug: string) => getPublishedBySlug(slug));
+const load = cache(async (slug: string) => getProfile(slug) ?? getPublishedBySlug(slug));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
