@@ -4,7 +4,44 @@
 -- access goes through server code using the service role.
 -- ════════════════════════════════════════════════════════════════════
 
-create table public.gift_orders (
+-- Self-contained: creates the shared pieces if the IDENTITY schema isn't present.
+do $$ begin
+  if not exists (select 1 from pg_type where typname = 'customer_status' and typnamespace = 'public'::regnamespace) then
+    create type public.customer_status as enum ('awaiting_payment', 'pending', 'approved', 'rejected');
+  end if;
+  if not exists (select 1 from pg_type where typname = 'payment_status' and typnamespace = 'public'::regnamespace) then
+    create type public.payment_status as enum ('pending', 'approved', 'rejected');
+  end if;
+end $$;
+
+create table if not exists public.admins (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+grant all on public.admins to service_role;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end $$;
+
+create table if not exists public.settings (key text primary key, value jsonb not null, updated_at timestamptz not null default now());
+alter table public.settings enable row level security;
+grant all on public.settings to service_role;
+insert into public.settings (key, value) values
+  ('delivery_message', to_jsonb('Usually live within a few hours of payment verification.'::text))
+on conflict (key) do nothing;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
+  ('uploads', 'uploads', false, 10485760, array['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','application/pdf']),
+  ('portfolio-assets', 'portfolio-assets', true, 10485760, array['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','application/pdf'])
+on conflict (id) do nothing;
+
+create table if not exists public.gift_orders (
   id           uuid primary key default gen_random_uuid(),
   ref_code     text not null unique,
   draft_id     uuid not null unique,
@@ -17,9 +54,9 @@ create table public.gift_orders (
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
-create index gift_orders_status_idx on public.gift_orders (status, created_at desc);
+create index if not exists gift_orders_status_idx on public.gift_orders (status, created_at desc);
 
-create table public.gift_payments (
+create table if not exists public.gift_payments (
   id              uuid primary key default gen_random_uuid(),
   order_id        uuid not null references public.gift_orders (id) on delete cascade,
   reference       text not null check (char_length(reference) between 6 and 40),
@@ -31,15 +68,15 @@ create table public.gift_payments (
   reviewed_at     timestamptz,
   created_at      timestamptz not null default now()
 );
-create index on public.gift_payments (order_id, created_at desc);
+create index if not exists gift_payments_order_idx on public.gift_payments (order_id, created_at desc);
 -- one UTR can back only one live claim — across BOTH products
-create unique index gift_payment_reference_live_uniq
+create unique index if not exists gift_payment_reference_live_uniq
   on public.gift_payments (upper(reference)) where status <> 'rejected';
-create unique index gift_payment_one_pending
+create unique index if not exists gift_payment_one_pending
   on public.gift_payments (order_id) where status = 'pending';
 
 -- published gift pages: `snapshot` holds only what the page shows
-create table public.gift_pages (
+create table if not exists public.gift_pages (
   order_id     uuid primary key references public.gift_orders (id) on delete cascade,
   slug         text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   is_published boolean not null default false,
@@ -48,8 +85,10 @@ create table public.gift_pages (
   updated_at   timestamptz not null default now()
 );
 
+drop trigger if exists gift_orders_touch on public.gift_orders;
 create trigger gift_orders_touch before update on public.gift_orders
   for each row execute function public.touch_updated_at();
+drop trigger if exists gift_pages_touch on public.gift_pages;
 create trigger gift_pages_touch before update on public.gift_pages
   for each row execute function public.touch_updated_at();
 
@@ -58,6 +97,7 @@ declare t text;
 begin
   foreach t in array array['gift_orders','gift_payments','gift_pages'] loop
     execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists "admins full access" on public.%I', t);
     execute format('create policy "admins full access" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
     execute format('grant all on public.%I to service_role', t);
   end loop;
