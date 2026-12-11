@@ -6,7 +6,7 @@ export const loveConfig = {
   instagram: process.env.NEXT_PUBLIC_LOVE_INSTAGRAM_URL ?? "https://instagram.com",
 };
 
-/** True when this deployment is the Starlit site (Netlify). Then "/" is the Starlit landing. */
+/** True when this deployment is the Starlit site (its own Vercel project). Then "/" is the Starlit landing. */
 export const isStarlit = process.env.NEXT_PUBLIC_BRAND === "starlit";
 
 /** Brand-aware path: on the Starlit site routes live at the root, elsewhere under /love. */
