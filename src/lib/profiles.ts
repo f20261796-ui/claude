@@ -16,18 +16,18 @@ export const PROFILES: Record<string, PortfolioData> = {
     city: "BITS Pilani, India",
     intro: "I design and ship interactive websites, WebGL experiments and study tools — and I'm building IDENTITY., a studio that gives anyone a cinematic portfolio.",
     about:
-      "I'm a first-year student at BITS Pilani who can't stop building things for the screen. I work across product, design and code: from a full-stack portfolio platform with payments and an admin dashboard, to shaders that bend light around a black hole.\n\nI use AI as a serious engineering tool — I direct it, review it and ship with it — which lets me move from idea to live product in days. Outside of code I write worked-solution guides for physics and maths so my batch can learn faster, and I enjoy case competitions in HR and engineering.",
+      "I'm a first-year Computer Science & Engineering student at BITS Pilani who can't stop building things for the screen. I work across product, design and code: from a full-stack portfolio platform with payments and an admin dashboard, to shaders that bend light around a black hole.\n\nI use AI as a serious engineering tool — I direct it, review it and ship with it — which lets me move from idea to live product in days. Outside of code I write worked-solution guides for physics and maths so my batch can learn faster, and I enjoy case competitions in HR and engineering.",
     photoUrl: "",
     resumeUrl: "",
-    email: "",
-    phone: "",
+    email: "f20261796@pilani.bits-pilani.ac.in",
+    phone: "+91 80108 86536",
     style: "cinematic",
     accent: "#e1121b",
     education: [
       {
         institution: "BITS Pilani",
         degree: "B.E.",
-        field: "",
+        field: "Computer Science & Engineering",
         startYear: "2026",
         endYear: "2030",
         grade: "",

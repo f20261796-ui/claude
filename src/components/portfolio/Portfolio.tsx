@@ -703,9 +703,13 @@ function Contact({ d, t, index }: { d: PortfolioData; t: Theme; index: string })
         <div className="mt-12 grid gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-7">
             {d.email && (
-              <a href={`mailto:${d.email}`} className="group block break-all font-display text-2xl font-medium tracking-tight md:text-5xl">
+              <a
+                href={`mailto:${d.email}`}
+                className={`group block break-words font-display font-medium tracking-tight ${d.email.length > 26 ? "text-xl sm:text-2xl md:text-4xl" : "text-2xl md:text-5xl"}`}
+              >
                 <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
-                  {d.email}
+                  {d.email.split("@")[0]}
+                  <wbr />@{d.email.split("@")[1]}
                 </span>{" "}
                 ↗
               </a>
