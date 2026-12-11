@@ -64,6 +64,15 @@ export const PROFILES: Record<string, PortfolioData> = {
         liveUrl: art("5qurjD8fjGV1TF96V7ezGr"),
       },
       {
+        title: "Five Months of Us",
+        description:
+          "A cinematic, interactive story site told in light. Hold a glowing heart to open it, then scroll through eleven chapters where particles morph into a heart, a galaxy, a lily of ninety thousand points and a constellation — with a 3D film ribbon to wind, letters to open, scratch cards, drawings that turn into stars, and a fireworks countdown at the end.",
+        tech: ["Three.js", "Particles", "Interaction design", "Storytelling"],
+        imageUrl: img("five-months.jpg"),
+        githubUrl: "",
+        liveUrl: art("BvMeRN4JFhA3cuq1a5SdVi"),
+      },
+      {
         title: "Event Horizon",
         description:
           "A real-time GLSL shader: carry a black hole across a deep-space nebula and watch it bend the light behind it with gravitational lensing and a Doppler-shifted accretion disk. Hold to feed it and grow its mass.",
