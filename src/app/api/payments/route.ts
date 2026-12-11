@@ -3,6 +3,7 @@ import { paymentSchema, flattenErrors } from "@/lib/schema";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getCustomer } from "@/lib/data";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { referenceInUse } from "@/lib/starlit/data";
 
 /**
  * Records a payment CLAIM. This never marks anyone as paid: the submission is stored
@@ -26,6 +27,8 @@ export async function POST(req: Request) {
   if (screenshotPath && (!screenshotPath.startsWith(`payments/${customerId}/`) || screenshotPath.includes("..")))
     return NextResponse.json({ error: "Invalid screenshot reference." }, { status: 400 });
 
+  if (await referenceInUse(reference))
+    return NextResponse.json({ error: "This transaction reference has already been submitted.", fields: { reference: "Already used" } }, { status: 409 });
   const db = supabaseAdmin();
   const { error } = await db.from("payment_submissions").insert({
     customer_id: customerId,

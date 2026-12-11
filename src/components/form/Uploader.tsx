@@ -23,7 +23,7 @@ async function shrinkImage(file: File, maxDim = 2000): Promise<File> {
   }
 }
 
-export type UploadTarget = { draftId?: string; customerId?: string };
+export type UploadTarget = { draftId?: string; customerId?: string; orderId?: string };
 
 /** Asks our API for a signed URL, then PUTs the file straight to Supabase Storage with progress. */
 export async function uploadFile(

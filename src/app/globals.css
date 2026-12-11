@@ -148,6 +148,15 @@ html.has-cursor * {
   88%, 100% { transform: translateY(-74%); }
 }
 
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 0.9; transform: scale(1.15); }
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-14px) rotate(-2deg); }
+}
+
 /* ── Marquee ──────────────────────────────────────── */
 .marquee-track {
   display: flex;

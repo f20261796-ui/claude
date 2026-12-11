@@ -2,7 +2,18 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 /** Keeps the admin's Supabase Auth session fresh. Authorization itself happens server-side in each admin page/action. */
+const STARLIT = process.env.NEXT_PUBLIC_BRAND === "starlit";
+
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  // Starlit deployment: its pages live at the site root
+  if (STARLIT && (pathname === "/" || pathname === "/create" || /^\/(pay|status)\/[^/]+$/.test(pathname))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/love" + (pathname === "/" ? "" : pathname);
+    return NextResponse.rewrite(url);
+  }
+  if (!pathname.startsWith("/admin")) return NextResponse.next();
+
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -27,4 +38,4 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/", "/create", "/pay/:path*", "/status/:path*", "/admin/:path*"] };

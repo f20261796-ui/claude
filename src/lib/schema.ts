@@ -158,6 +158,9 @@ export const UPLOAD_KINDS = {
   project: { mimes: ["image/jpeg", "image/png", "image/webp", "image/gif"], maxMB: 8 },
   resume: { mimes: ["application/pdf"], maxMB: 8 },
   payment: { mimes: ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"], maxMB: 8 },
+  // Starlit
+  gift: { mimes: ["image/jpeg", "image/png", "image/webp"], maxMB: 8 },
+  giftpay: { mimes: ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"], maxMB: 8 },
 } as const;
 export type UploadKind = keyof typeof UPLOAD_KINDS;
 

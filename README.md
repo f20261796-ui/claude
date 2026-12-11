@@ -122,3 +122,31 @@ This captures fresh screenshots into `public/demos/`.
 
 ## Motion and accessibility
 Every animation respects `prefers-reduced-motion`. Under reduced motion: no loader, no smooth scroll, static shaders, and plain fades. The custom cursor appears only on fine pointers. On touch devices, scrolling stays native and shaders run at lower resolution with fewer octaves. WebGL contexts pause when off-screen and fall back to plain images if unavailable.
+
+---
+
+# Starlit ✦ (second product, deployed on Netlify)
+
+Personalised Valentine's / proposal gift websites for ₹99. A buyer fills a 5-step form (names, the day it started, up to 6 photos, a letter, 12 reasons, "open when" letters, coupons, the question), previews the real gift, pays by UPI, and once an admin approves the payment the gift goes live at `/for/<names>-<random>`.
+
+The relationship length is computed live from the start date, so the page says "3 weeks / 8 months / 2 years of us", draws that number in particles, shows one moon card per period, and keeps counting after it's sent.
+
+**Same codebase and database as IDENTITY.** `NEXT_PUBLIC_BRAND=starlit` makes `/`, `/create`, `/pay/…`, `/status/…` serve Starlit (middleware rewrite to `/love/…`). On the IDENTITY deployment Starlit is still reachable under `/love`.
+
+| Route | |
+| --- | --- |
+| `/` (`/love`) | Landing with a live demo inside the phone |
+| `/create` | Order form, autosave, live preview (`/for/preview`, reads the draft from the browser) |
+| `/pay/[id]`, `/status/[id]` | ₹99 UPI payment claim (manual verification) and private status page |
+| `/for/demo` | Public demo (fictional couple) |
+| `/for/[slug]` | A published gift |
+| `/admin/gifts` | Orders, stats, approve/reject, publish/unpublish, preview, delete |
+
+### Deploy Starlit on Netlify
+1. Run `supabase/migrations/20261211000000_starlit.sql` in the Supabase SQL editor (same project as IDENTITY).
+2. Netlify → **Add new site → Import from Git** → pick this repo. `netlify.toml` sets the build and `NEXT_PUBLIC_BRAND=starlit`.
+3. Environment variables (same values as Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_UPI_ID`, `NEXT_PUBLIC_UPI_NAME`, plus `NEXT_PUBLIC_LOVE_PRICE_INR=99` and `NEXT_PUBLIC_LOVE_SITE_URL=https://<your-site>.netlify.app`.
+4. Deploy. Your admin login is the same as IDENTITY's.
+
+### The gift template
+`src/lib/starlit/template.ts` is generated from the original page by `scripts/starlit/build-template.py`, which swaps every personal detail for values from `window.STARLIT` (injected per order, JSON-escaped). three.js is served from `/public/starlit/vendor`, so gifts don't depend on a third-party CDN.

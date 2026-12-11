@@ -5,11 +5,13 @@ import { UPLOAD_KINDS, type UploadKind } from "@/lib/schema";
 import { supabaseAdmin, BUCKET_PRIVATE } from "@/lib/supabase/admin";
 import { getCustomer } from "@/lib/data";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { getOrder } from "@/lib/starlit/data";
 
 const body = z.object({
   kind: z.enum(Object.keys(UPLOAD_KINDS) as [UploadKind, ...UploadKind[]]),
   draftId: z.uuid().optional(),
   customerId: z.uuid().optional(),
+  orderId: z.uuid().optional(),
   contentType: z.string().max(100),
   size: z.number().int().positive(),
 });
@@ -34,7 +36,7 @@ export async function POST(req: Request) {
 
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid upload request" }, { status: 400 });
-  const { kind, draftId, customerId, contentType, size } = parsed.data;
+  const { kind, draftId, customerId, orderId, contentType, size } = parsed.data;
 
   const rule = UPLOAD_KINDS[kind];
   if (!(rule.mimes as readonly string[]).includes(contentType))
@@ -43,7 +45,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `File is larger than ${rule.maxMB} MB.` }, { status: 413 });
 
   let folder: string;
-  if (kind === "payment") {
+  if (kind === "giftpay") {
+    if (!orderId) return NextResponse.json({ error: "Missing order" }, { status: 400 });
+    const o = await getOrder(orderId);
+    if (!o) return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    if (o.status === "approved" || o.status === "pending")
+      return NextResponse.json({ error: "Payment is already submitted for this gift." }, { status: 409 });
+    folder = `payments/gift-${orderId}`;
+  } else if (kind === "payment") {
     if (!customerId) return NextResponse.json({ error: "Missing submission" }, { status: 400 });
     const c = await getCustomer(customerId);
     if (!c) return NextResponse.json({ error: "Submission not found" }, { status: 404 });
