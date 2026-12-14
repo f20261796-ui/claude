@@ -16,7 +16,7 @@ export default function DemoBanner() {
         <TLink
           href="/create"
           data-cursor="Begin"
-          className="ml-auto shrink-0 rounded-full bg-blood px-5 py-3 font-display text-xs font-bold uppercase"
+          className="ml-auto shrink-0 rounded-full bg-blood px-5 py-3 font-sans text-xs font-semibold text-ink"
         >
           Make mine
         </TLink>

@@ -33,19 +33,19 @@ export default function Button({
   arrow = true,
 }: Props) {
   const base =
-    "group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full font-display font-bold uppercase tracking-tight transition-[transform,opacity] duration-300 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 select-none";
+    "group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full font-sans font-semibold tracking-tight transition-[transform,opacity] duration-300 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 select-none";
   const sizes = {
     md: "h-12 px-6 text-sm",
     lg: "h-14 px-8 text-base md:h-16 md:px-10",
     xl: "h-16 px-9 text-lg md:h-20 md:px-14 md:text-xl",
   }[size];
   const colors = {
-    blood: "bg-blood text-bone",
+    blood: "bg-blood text-ink",
     bone: "bg-bone text-ink",
     ghost: "border border-bone/25 text-bone",
   }[variant];
   const fill = { blood: "bg-bone", bone: "bg-blood", ghost: "bg-blood" }[variant];
-  const hoverText = { blood: "group-hover:text-ink", bone: "group-hover:text-bone", ghost: "group-hover:text-bone" }[variant];
+  const hoverText = { blood: "group-hover:text-ink", bone: "group-hover:text-ink", ghost: "group-hover:text-ink" }[variant];
 
   const inner = (
     <>

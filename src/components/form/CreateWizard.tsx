@@ -706,7 +706,7 @@ export function SkillsEditor({ skills, onChange }: { skills: { name: string; lev
                       aria-label={`Level ${l}`}
                       onClick={() => onChange(list.map((x, j) => (j === i ? { ...x, level: l } : x)))}
                       className={`h-7 w-7 rounded-full border text-[10px] transition-all md:h-8 md:w-8 ${
-                        l <= s.level ? "border-blood bg-blood text-bone" : "border-bone/20 text-bone/40 hover:border-bone/50"
+                        l <= s.level ? "border-blood bg-blood text-ink" : "border-bone/20 text-bone/40 hover:border-bone/50"
                       }`}
                     >
                       {l}
@@ -760,7 +760,7 @@ export function DesignPicker({ value, onChange }: { value: { style?: DesignStyle
               </div>
               <div className="flex items-center justify-between px-2 pb-1 pt-3">
                 <div>
-                  <p className="font-display font-bold uppercase tracking-tight">{STYLE_META[st].name}</p>
+                  <p className="font-sans font-semibold tracking-tight">{STYLE_META[st].name}</p>
                   <p className="text-sm text-bone/50">{STYLE_META[st].desc}</p>
                 </div>
                 <span className={`flex h-6 w-6 items-center justify-center rounded-full border ${on ? "border-blood bg-blood" : "border-bone/30"}`}>{on && "✓"}</span>
@@ -803,7 +803,7 @@ function Review({ form, goTo, errors, onConsent }: { form: FormState; goTo: (i: 
         empty: false,
         content: (
           <div className="space-y-1">
-            <p className="font-display text-2xl font-bold">{p.fullName || "—"}</p>
+            <p className="font-display text-2xl">{p.fullName || "—"}</p>
             {p.headline && <p className="text-bone/70">{p.headline}</p>}
             <p className="text-sm text-bone/50">{[p.email, p.phone, p.city].filter(Boolean).join(" · ")}</p>
             {p.photoPath && <p className="text-sm text-emerald-400">✓ Photo uploaded</p>}

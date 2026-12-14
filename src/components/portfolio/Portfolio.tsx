@@ -791,7 +791,7 @@ export default function Portfolio({ data: d, brandUrl = "/" }: { data: Portfolio
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-clip ${d.style === "minimalist" || d.style === "colourful" ? "selection:bg-black selection:text-white" : ""}`}
+      className={`legacy-fonts relative min-h-screen overflow-x-clip ${d.style === "minimalist" || d.style === "colourful" ? "selection:bg-black selection:text-white" : ""}`}
       style={{ background: t.bg, color: t.fg, ["--accent" as string]: d.accent }}
     >
       {t.grid && (

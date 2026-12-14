@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import Button from "@/components/brand/Button";
 
-const InkField = dynamic(() => import("@/components/gl/InkField"), { ssr: false });
+const ChromeField = dynamic(() => import("@/components/gl/ChromeField"), { ssr: false });
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -21,8 +21,8 @@ function SpinningBadge() {
           <textPath href="#badge-circle">{text}</textPath>
         </text>
       </svg>
-      <div className="absolute inset-[26%] flex flex-col items-center justify-center rounded-full bg-blood text-bone">
-        <span className="animate-bounce font-display text-2xl font-bold leading-none md:text-3xl">↓</span>
+      <div className="absolute inset-[26%] flex flex-col items-center justify-center rounded-full bg-blood text-ink">
+        <span className="animate-bounce font-display text-2xl leading-none md:text-3xl">↓</span>
       </div>
     </div>
   );
@@ -53,7 +53,7 @@ function DevicePreview({ started }: { started: boolean }) {
       transition={{ duration: 1.6, ease: EASE, delay: 0.5 }}
     >
       <motion.div style={{ rotateX: srx, rotateY: sry }} className="relative [transform-style:preserve-3d]">
-        <div className="relative w-[46vw] max-w-[270px] overflow-hidden rounded-[2.2rem] border border-bone/15 bg-ink p-2 shadow-[0_60px_120px_-30px_rgba(225,18,27,0.55)] md:w-[16vw] md:max-w-[260px]">
+        <div className="relative w-[46vw] max-w-[270px] overflow-hidden rounded-[2.2rem] border border-bone/15 bg-ink p-2 shadow-[0_60px_120px_-30px_rgba(200,210,255,0.35)] md:w-[16vw] md:max-w-[260px]">
           <div className="relative aspect-[9/19] overflow-hidden rounded-[1.7rem] bg-ink-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -112,7 +112,7 @@ export default function Hero({ started }: { started: boolean }) {
           animate={started ? { opacity: 1, scale: 1 } : {}}
           transition={{ duration: 2.2, ease: EASE }}
         >
-          <InkField melt={melt} />
+          <ChromeField melt={melt} />
         </motion.div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/30 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent" />

@@ -38,7 +38,7 @@ export default async function StatusPage({ params }: { params: Promise<{ id: str
   return (
     <main className="relative px-4 pb-24 pt-28 md:px-10 md:pt-36">
       <AutoRefresh active={!live} />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[60vh] opacity-50 [background:radial-gradient(60%_60%_at_80%_0%,#8b0008,transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[60vh] opacity-50 [background:radial-gradient(60%_60%_at_80%_0%,#4b5e10,transparent)]" />
       <div className="relative grid gap-12 md:grid-cols-12">
         <div className="md:col-span-8">
           <p className="label mb-6 text-ash">Hello, {customer.full_name.split(" ")[0]}</p>
@@ -62,11 +62,11 @@ export default async function StatusPage({ params }: { params: Promise<{ id: str
           </div>
           <div className="rounded-2xl border border-line bg-ink-2/80 p-5">
             <p className="label text-ash">Name</p>
-            <p className="mt-2 font-display text-xl font-bold">{customer.full_name}</p>
+            <p className="mt-2 font-sans text-xl font-semibold">{customer.full_name}</p>
           </div>
           <div className="rounded-2xl border border-line bg-ink-2/80 p-5">
             <p className="label text-ash">Payment verification</p>
-            <span className={`mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-display text-sm font-bold ${st.tone}`}>
+            <span className={`mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-sans text-sm font-semibold ${st.tone}`}>
               {customer.status === "pending" && <span className="h-2 w-2 animate-pulse rounded-full bg-ink" />}
               {st.label}
             </span>

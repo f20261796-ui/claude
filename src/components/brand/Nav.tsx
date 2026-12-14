@@ -78,7 +78,7 @@ export default function Nav() {
             <TLink
               href="/create"
               data-cursor="Begin"
-              className="label ml-1 flex items-center gap-2 rounded-full bg-blood px-5 py-2.5 font-bold text-bone transition-transform hover:scale-[1.04]"
+              className="label ml-1 flex items-center gap-2 rounded-full bg-blood px-5 py-2.5 font-bold text-ink transition-transform hover:scale-[1.04]"
             >
               Create yours
             </TLink>

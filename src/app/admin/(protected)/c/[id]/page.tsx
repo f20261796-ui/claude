@@ -38,7 +38,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
             // eslint-disable-next-line @next/next/no-img-element
             <img src={photo} alt="" className="h-20 w-20 rounded-full object-cover" />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blood font-display text-2xl font-bold">{c.full_name[0]}</div>
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blood font-display text-2xl">{c.full_name[0]}</div>
           )}
           <div>
             <Link href="/admin" className="label text-[10px] text-ash hover:text-bone">← All customers</Link>

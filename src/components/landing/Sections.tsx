@@ -8,6 +8,7 @@ import Marquee from "@/components/motion/Marquee";
 import { FadeUp, RevealLines, RevealWords } from "@/components/motion/Reveal";
 import Button from "@/components/brand/Button";
 import MeltImage from "@/components/gl/MeltImage";
+import NameMorph from "@/components/landing/NameMorph";
 import { TLink } from "@/components/motion/PageTransition";
 import { siteConfig } from "@/lib/config";
 import { DEMOS } from "@/lib/demos";
@@ -42,7 +43,7 @@ export function IdentityStrip() {
 /* ─────────────────────────── Manifesto ─────────────────────────── */
 function ScrubWord({ word, progress, range }: { word: string; progress: MotionValue<number>; range: [number, number] }) {
   const opacity = useTransform(progress, range, [0.12, 1]);
-  const color = useTransform(progress, [range[0], range[1]], ["#f2ede4", word.startsWith("*") ? "#e1121b" : "#f2ede4"]);
+  const color = useTransform(progress, [range[0], range[1]], ["#eeece6", word.startsWith("*") ? "#d4ff3a" : "#eeece6"]);
   return (
     <motion.span style={{ opacity, color }} className={word.startsWith("*") ? "editorial" : ""}>
       {word.replace("*", "")}{" "}
@@ -136,13 +137,13 @@ function LinkIllustration() {
         <span className="truncate font-mono text-sm text-bone/80">
           {siteConfig.siteUrl.replace(/^https?:\/\//, "")}/p/<span className="text-blood">you</span>
         </span>
-        <span className="ml-auto rounded-full bg-blood px-4 py-2 font-display text-xs font-bold uppercase text-bone">Copy</span>
+        <span className="ml-auto rounded-full bg-blood px-4 py-2 font-sans text-xs font-semibold text-ink">Copy</span>
       </motion.div>
       <div className="mt-6 flex flex-wrap gap-2">
         {["LinkedIn", "Recruiters", "WhatsApp", "Instagram bio", "Resume"].map((t, i) => (
           <motion.span
             key={t}
-            className="rounded-full border border-bone/20 px-4 py-2 text-sm text-bone/80"
+            className="rounded-full border border-ink/25 bg-white/20 px-4 py-2 text-sm text-ink/80 backdrop-blur-sm"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.6 }}
@@ -176,7 +177,7 @@ const STEPS = [
     title: ["Own your", "space"],
     body: "Get your personal website link and share it anywhere — with recruiters, friends and companies.",
     art: <LinkIllustration />,
-    tone: "bg-blood text-bone",
+    tone: "foil text-ink",
   },
 ];
 
@@ -451,7 +452,13 @@ export function FinalCTA() {
   const strike = useTransform(scrollYProgress, [0.35, 0.85], [0, 1]);
   return (
     <section ref={ref} className="relative overflow-hidden px-4 py-28 md:px-10 md:py-48">
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(60%_50%_at_50%_100%,#8b0008,transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(40%_35%_at_15%_60%,rgba(184,244,255,0.25),transparent),radial-gradient(40%_35%_at_85%_40%,rgba(217,200,255,0.22),transparent)]" />
+      <div className="relative mb-20 md:mb-32">
+        <p className="label mb-4 text-center text-ash">
+          <span className="text-blood">(08)</span> Your name, in lights
+        </p>
+        <NameMorph />
+      </div>
       <h2 className="display relative text-[13.2vw] md:text-[8.6vw]">
         <span className="block">Stop sending</span>
         <span className="relative inline-block text-bone/40">

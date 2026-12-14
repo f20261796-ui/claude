@@ -141,7 +141,7 @@ export default function AdminEditor({ id, initial }: { id: string; initial: Form
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-end gap-4 border-t border-line bg-ink/90 px-4 py-3 backdrop-blur-xl md:px-8">
         {msg && <span className={`text-sm ${msg.ok ? "text-emerald-400" : "text-[#ff6b6f]"}`}>{msg.text}</span>}
-        <button onClick={save} disabled={pending} className="label h-12 rounded-full bg-blood px-8 text-[11px] text-bone disabled:opacity-50">
+        <button onClick={save} disabled={pending} className="label h-12 rounded-full bg-blood px-8 text-[11px] text-ink disabled:opacity-50">
           {pending ? "Saving…" : "Save changes"}
         </button>
       </div>

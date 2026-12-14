@@ -139,7 +139,7 @@ export function SelectField({
             aria-checked={value === o}
             onClick={() => onChange(value === o ? "" : o)}
             className={`rounded-full border px-4 py-2 text-sm transition-all ${
-              value === o ? "border-blood bg-blood text-bone" : "border-bone/20 text-bone/70 hover:border-bone/50"
+              value === o ? "border-blood bg-blood text-ink" : "border-bone/20 text-bone/70 hover:border-bone/50"
             }`}
           >
             {o}
@@ -223,7 +223,7 @@ export function TagInput({
                 type="button"
                 aria-label={`Remove ${t}`}
                 onClick={() => onChange(value.filter((v) => v !== t))}
-                className="flex h-5 w-5 items-center justify-center rounded-full bg-bone/10 text-xs hover:bg-blood"
+                className="flex h-5 w-5 items-center justify-center rounded-full bg-bone/10 text-xs hover:bg-blood hover:text-ink"
               >
                 ×
               </button>
@@ -291,7 +291,7 @@ export function EntryCard({
       <div className="mb-5 flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="font-mono text-xs text-blood">{String(index + 1).padStart(2, "0")}</span>
-          <span className="truncate font-display text-lg font-bold uppercase tracking-tight text-bone/90">{title}</span>
+          <span className="truncate font-sans text-lg font-semibold tracking-tight text-bone/90">{title}</span>
         </div>
         <button
           type="button"
@@ -312,9 +312,9 @@ export function AddButton({ onClick, label, disabled }: { onClick: () => void; l
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-dashed border-bone/20 py-6 font-display text-sm font-bold uppercase tracking-tight text-bone/70 transition-all hover:border-blood hover:bg-blood/5 hover:text-bone disabled:opacity-30"
+      className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-dashed border-bone/20 py-6 font-sans text-sm font-semibold tracking-tight text-bone/70 transition-all hover:border-blood hover:bg-blood/5 hover:text-bone disabled:opacity-30"
     >
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blood text-lg text-bone transition-transform duration-500 group-hover:rotate-90">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blood text-lg text-ink transition-transform duration-500 group-hover:rotate-90">
         +
       </span>
       {label}

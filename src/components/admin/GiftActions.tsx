@@ -70,7 +70,7 @@ export function GiftPublishActions({ orderId, canPublish, isPublished }: { order
             <button disabled={pending} className={`${btn} border border-bone/30`} onClick={() => confirm("Take this gift offline?") && run(() => unpublishGiftAction(orderId))}>Unpublish</button>
           </>
         ) : (
-          <button disabled={pending || !canPublish} className={`${btn} bg-blood text-bone`} onClick={() => run(() => publishGiftAction(orderId))}>Publish</button>
+          <button disabled={pending || !canPublish} className={`${btn} bg-blood text-ink`} onClick={() => run(() => publishGiftAction(orderId))}>Publish</button>
         )}
       </div>
       {!canPublish && <p className="text-xs text-bone/45">Publishing unlocks once a payment is approved.</p>}

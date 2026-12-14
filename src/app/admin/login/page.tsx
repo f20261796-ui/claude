@@ -12,7 +12,7 @@ export default async function LoginPage() {
   if (await getAdmin()) redirect("/admin");
   return (
     <main className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-4">
-      <div aria-hidden className="absolute inset-0 opacity-60 [background:radial-gradient(50%_50%_at_50%_100%,#8b0008,transparent)]" />
+      <div aria-hidden className="absolute inset-0 opacity-60 [background:radial-gradient(50%_50%_at_50%_100%,#4b5e10,transparent)]" />
       <div className="relative w-full max-w-sm">
         <Wordmark className="mb-2 text-4xl" />
         <p className="label mb-10 text-ash">Studio admin</p>

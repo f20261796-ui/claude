@@ -41,7 +41,7 @@ export function ShareBar({ url, name }: { url: string; name: string }) {
             href={l.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="label rounded-full border border-bone/20 px-4 py-2.5 text-[10px] text-bone/80 transition-colors hover:border-blood hover:bg-blood hover:text-bone"
+            className="label rounded-full border border-bone/20 px-4 py-2.5 text-[10px] text-bone/80 transition-colors hover:border-blood hover:bg-blood hover:text-ink"
           >
             {l.label} ↗
           </a>
@@ -49,7 +49,7 @@ export function ShareBar({ url, name }: { url: string; name: string }) {
         <button
           type="button"
           onClick={() => navigator.share?.({ title: name, text, url }).catch(() => {})}
-          className="label rounded-full border border-bone/20 px-4 py-2.5 text-[10px] text-bone/80 transition-colors hover:border-blood hover:bg-blood md:hidden"
+          className="label rounded-full border border-bone/20 px-4 py-2.5 text-[10px] text-bone/80 transition-colors hover:border-blood hover:bg-blood hover:text-ink md:hidden"
         >
           More…
         </button>

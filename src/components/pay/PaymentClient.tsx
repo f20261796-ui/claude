@@ -30,7 +30,7 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
         setDone(true);
         setTimeout(() => setDone(false), 1800);
       }}
-      className={`label shrink-0 rounded-full px-4 py-2.5 text-[10px] transition-colors ${done ? "bg-emerald-500 text-ink" : "bg-blood text-bone hover:bg-bone hover:text-ink"}`}
+      className={`label shrink-0 rounded-full px-4 py-2.5 text-[10px] transition-colors ${done ? "bg-emerald-500 text-ink" : "bg-blood text-ink hover:bg-bone hover:text-ink"}`}
     >
       {done ? "Copied ✓" : label}
     </button>
@@ -113,7 +113,7 @@ export default function PaymentClient({
               transition={{ type: "spring", stiffness: 200, damping: 14 }}
             >
               <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <motion.path d="M4 12.5l5 5L20 6.5" stroke="#f2ede4" strokeWidth="2.6" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.3, duration: 0.6 }} />
+                <motion.path d="M4 12.5l5 5L20 6.5" stroke="#060607" strokeWidth="2.6" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.3, duration: 0.6 }} />
               </svg>
             </motion.div>
             <RevealLines immediate as="h1" lines={["Payment submitted", <span key="s" className="text-blood">successfully.</span>]} className="display text-[12vw] md:text-[7vw]" />
@@ -159,10 +159,10 @@ export default function PaymentClient({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 1, ease: EASE }}
               >
-                <div className="relative mx-auto max-w-[420px] rounded-[2rem] bg-bone p-5 text-ink shadow-[0_40px_120px_-40px_rgba(225,18,27,0.7)] md:p-7">
+                <div className="relative mx-auto max-w-[420px] rounded-[2rem] bg-bone p-5 text-ink shadow-[0_40px_120px_-40px_rgba(212,255,58,0.35)] md:p-7">
                   <div className="mb-4 flex items-center justify-between">
                     <span className="label text-ink/60">Scan to pay</span>
-                    <span className="font-display text-xl font-bold">₹{siteConfig.price}.00</span>
+                    <span className="font-sans text-xl font-semibold">₹{siteConfig.price}.00</span>
                   </div>
                   <div className="relative overflow-hidden rounded-2xl bg-white">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -187,7 +187,7 @@ export default function PaymentClient({
                     {isMobile && (
                       <a
                         href={upiLink(`IDENTITY ${refCode}`)}
-                        className="col-span-2 flex h-12 items-center justify-center rounded-full bg-blood font-display text-sm font-bold uppercase text-bone"
+                        className="col-span-2 flex h-12 items-center justify-center rounded-full bg-blood font-sans text-sm font-semibold text-ink"
                       >
                         Pay with UPI app ↗
                       </a>
@@ -195,7 +195,7 @@ export default function PaymentClient({
                     <a
                       href={siteConfig.qrImage}
                       download="identity-payment-qr.png"
-                      className="col-span-2 flex h-11 items-center justify-center rounded-full border border-ink/20 font-display text-xs font-bold uppercase"
+                      className="col-span-2 flex h-11 items-center justify-center rounded-full border border-ink/20 font-sans text-xs font-semibold"
                     >
                       Save QR to gallery
                     </a>

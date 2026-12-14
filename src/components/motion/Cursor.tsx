@@ -94,13 +94,13 @@ export default function Cursor() {
             width: size,
             height: size,
             transform: "scale(var(--press, 1))",
-            background: mode === "label" ? "var(--blood)" : mode === "hover" ? "rgba(225,18,27,0.15)" : "transparent",
-            borderColor: mode === "idle" ? "rgba(242,237,228,0.55)" : "var(--blood)",
+            background: mode === "label" ? "var(--blood)" : mode === "hover" ? "rgba(212,255,58,0.15)" : "transparent",
+            borderColor: mode === "idle" ? "rgba(238,236,230,0.55)" : "var(--blood)",
             mixBlendMode: mode === "label" ? "normal" : "difference",
           }}
         >
           <span
-            className="label px-2 text-[9px] leading-tight text-bone transition-opacity duration-300"
+            className="label px-2 text-[9px] leading-tight text-ink transition-opacity duration-300"
             style={{ opacity: mode === "label" ? 1 : 0 }}
           >
             {label}

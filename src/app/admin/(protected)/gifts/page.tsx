@@ -29,14 +29,14 @@ export default async function Gifts({ searchParams }: { searchParams: Promise<{ 
         {([["Orders", s.orders], ["Pending", s.pending], ["Approved", s.approved], ["Rejected", s.rejected], ["Live", s.published], ["Revenue", `₹${(s.revenue ?? 0).toLocaleString("en-IN")}`]] as const).map(([l, v], i) => (
           <div key={l} className={`rounded-2xl border p-4 ${i === 1 && Number(v) > 0 ? "border-amber-400/60 bg-amber-400/5" : "border-line bg-ink-2"}`}>
             <p className="label text-[10px] text-ash">{l}</p>
-            <p className="mt-3 font-display text-3xl font-bold">{v ?? 0}</p>
+            <p className="mt-3 font-display text-3xl">{v ?? 0}</p>
           </div>
         ))}
       </div>
       <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="no-scrollbar flex gap-1 overflow-x-auto">
           {FILTERS.map(([k, l]) => (
-            <Link key={k} href={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(k !== "all" ? { status: k } : {}) })}`} className={`label whitespace-nowrap rounded-full px-4 py-2.5 text-[10px] ${status === k ? "bg-blood text-bone" : "border border-line text-bone/70"}`}>
+            <Link key={k} href={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(k !== "all" ? { status: k } : {}) })}`} className={`label whitespace-nowrap rounded-full px-4 py-2.5 text-[10px] ${status === k ? "bg-blood text-ink" : "border border-line text-bone/70"}`}>
               {l}
             </Link>
           ))}

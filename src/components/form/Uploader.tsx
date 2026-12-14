@@ -145,7 +145,7 @@ export default function Uploader({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="" className="h-full w-full object-cover" />
           ) : value || local ? (
-            <span className="font-display text-sm font-bold text-blood">PDF</span>
+            <span className="font-sans text-sm font-semibold text-blood">PDF</span>
           ) : (
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" className="text-bone/50 transition-transform group-hover:-translate-y-1" aria-hidden>
               <path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16" stroke="currentColor" strokeWidth="1.8" />
@@ -166,7 +166,7 @@ export default function Uploader({
             <button
               type="button"
               onClick={() => input.current?.click()}
-              className="label rounded-full bg-bone/10 px-3 py-2 text-[10px] text-bone transition-colors hover:bg-blood"
+              className="label rounded-full bg-bone/10 px-3 py-2 text-[10px] text-bone transition-colors hover:bg-blood hover:text-ink"
             >
               {value ? "Replace" : "Choose file"}
             </button>

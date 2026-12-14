@@ -63,7 +63,7 @@ void main() {
   // streaked region gets scanline shading
   float streak = step(front, yt);
   c *= 1.0 - streak * 0.35 * hash11(col + 3.0);
-  c = mix(c, c * vec3(1.25, 0.55, 0.55), streak * 0.4);
+  c = mix(c, c * vec3(0.8, 0.95, 1.25), streak * 0.4);
 
   gl_FragColor = vec4(c * alpha, alpha);
 }`;
@@ -196,7 +196,7 @@ export default function MeltImage({ src, alt, className = "", revealSpan = 0.55 
   }, [src, revealSpan]);
 
   return (
-    <div ref={wrap} className={`relative overflow-hidden ${className}`}>
+    <div ref={wrap} className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative "}overflow-hidden ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}

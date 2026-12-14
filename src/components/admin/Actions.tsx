@@ -90,7 +90,7 @@ export function PublishActions({ customerId, canPublish, isPublished }: { custom
             </button>
           </>
         ) : (
-          <button disabled={pending || !canPublish} title={canPublish ? "" : "Approve a payment first"} className={`${btn} bg-blood text-bone`} onClick={() => run(() => publish(customerId))}>
+          <button disabled={pending || !canPublish} title={canPublish ? "" : "Approve a payment first"} className={`${btn} bg-blood text-ink`} onClick={() => run(() => publish(customerId))}>
             Publish
           </button>
         )}

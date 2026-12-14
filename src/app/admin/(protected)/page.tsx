@@ -65,7 +65,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         {cards.map(([l, v], i) => (
           <div key={l} className={`rounded-2xl border p-4 ${i === 2 && Number(v) > 0 ? "border-amber-400/60 bg-amber-400/5" : "border-line bg-ink-2"}`}>
             <p className="label text-[10px] text-ash">{l}</p>
-            <p className="mt-3 font-display text-3xl font-bold tabular-nums md:text-4xl">{v}</p>
+            <p className="mt-3 font-display text-3xl tabular-nums md:text-4xl">{v}</p>
           </div>
         ))}
       </div>
@@ -76,7 +76,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             <Link
               key={k}
               href={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(k !== "all" ? { status: k } : {}) })}`}
-              className={`label whitespace-nowrap rounded-full px-4 py-2.5 text-[10px] ${status === k ? "bg-blood text-bone" : "border border-line text-bone/70 hover:text-bone"}`}
+              className={`label whitespace-nowrap rounded-full px-4 py-2.5 text-[10px] ${status === k ? "bg-blood text-ink" : "border border-line text-bone/70 hover:text-bone"}`}
             >
               {l}
               {k === "pending" && s.pending ? ` (${s.pending})` : ""}

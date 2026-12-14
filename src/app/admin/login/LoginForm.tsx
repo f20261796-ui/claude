@@ -18,7 +18,7 @@ export default function LoginForm() {
       {state?.error && <p role="alert" className="text-sm text-[#ff6b6f]">{state.error}</p>}
       <button
         disabled={pending}
-        className="h-14 w-full rounded-full bg-blood font-display font-bold uppercase tracking-tight text-bone transition-opacity disabled:opacity-50"
+        className="h-14 w-full rounded-full bg-blood font-sans font-semibold tracking-tight text-ink transition-opacity disabled:opacity-50"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>

@@ -75,7 +75,7 @@ vec3 calcNormal(vec3 p) {
   return normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
 }
 
-/* ── red ink surface ── */
+/* ── brushed chrome surface with a thin-film sheen ── */
 vec3 surface(vec2 w, float t) {
   vec2 p = w * 1.3;
   vec2 q = vec2(fbm(p * 0.9 + vec2(0.0, t * 0.03)), fbm(p * 0.9 + vec2(5.2, 1.3) - t * 0.02));
@@ -83,11 +83,14 @@ vec3 surface(vec2 w, float t) {
   float g = p.x * 9.0 + f * 5.0 + sin(p.y * 2.0 + q.x * 3.0) * 1.2 + p.y * 1.2;
   float grain = smoothstep(0.9, 0.975, abs(sin(g)));
   grain *= smoothstep(0.3, 0.6, vnoise(vec2(p.x * 14.0, p.y * 1.6)));
-  vec3 red = mix(vec3(0.62, 0.02, 0.06), vec3(0.93, 0.08, 0.13), smoothstep(0.3, 0.8, f + q.y * 0.4));
-  vec3 c = mix(red, vec3(0.02), grain);
+  float m = smoothstep(0.25, 0.85, f + q.y * 0.4);
+  vec3 metal = mix(vec3(0.07, 0.075, 0.09), vec3(0.62, 0.64, 0.7), m * m);
+  vec3 film = 0.5 + 0.5 * cos(6.2832 * (f * 1.6 + q.x + vec3(0.0, 0.33, 0.67)));
+  metal += film * 0.16 * m;
+  vec3 c = metal * (1.0 - grain * 0.12);   // faint brushed lines, not stripes
   // small ink flecks
-  float fleck = step(0.996, hash21(floor(p * 60.0)));
-  return mix(c, vec3(0.03), fleck * 0.8);
+  float fleck = step(0.998, hash21(floor(p * 60.0)));
+  return mix(c, vec3(0.9, 0.95, 1.0), fleck * 0.35);
 }
 
 void main() {
@@ -125,8 +128,8 @@ void main() {
     splash = max(splash, drop * step(length(fract(s * 26.0) - 0.5), 0.32));
   }
   vec3 col = surface(w, t);
-  col = mix(col, vec3(1.0, 0.16, 0.2), splash * 0.92);
-  col = mix(col, vec3(1.0, 0.75, 0.72), splash * smoothstep(0.6, 1.0, vnoise(s * 14.0)) * 0.5);   // wet highlight
+  col = mix(col, vec3(0.83, 1.0, 0.23), splash * 0.92);
+  col = mix(col, vec3(0.97, 1.0, 0.85), splash * smoothstep(0.6, 1.0, vnoise(s * 14.0)) * 0.5);   // wet highlight
   col = mix(col, vec3(0.02), smoothstep(0.08, 0.0, abs(splash - 0.5)) * 0.85);                     // ink contour
 
   // soft shadow of the hand on the surface
@@ -184,7 +187,7 @@ void main() {
     float edge = r + drip;
     alpha = smoothstep(edge - 0.02, edge + 0.02, dist);
     float ring = smoothstep(0.08, 0.0, abs(dist - edge));
-    col = mix(col, vec3(1.0, 0.35, 0.3), ring * 0.8);
+    col = mix(col, vec3(0.83, 1.0, 0.23), ring * 0.8);
   }
   col += (hash21(gl_FragCoord.xy + fract(t) * 77.0) - 0.5) * 0.04;
   gl_FragColor = vec4(col * alpha, alpha);
@@ -349,8 +352,8 @@ export default function IntroPortal({ onDone, onOpen }: { onDone: () => void; on
                   transition={phase === "holding" ? { duration: 0.3 } : { duration: 1.6, repeat: Infinity }}
                 >
                   <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="#070606" strokeOpacity="0.12" strokeWidth="3" />
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="#e1121b" strokeWidth="4" strokeDasharray={289} strokeDashoffset={289 * (1 - held)} />
+                    <circle cx="50" cy="50" r="46" fill="none" stroke="#060607" strokeOpacity="0.12" strokeWidth="3" />
+                    <circle cx="50" cy="50" r="46" fill="none" stroke="#d4ff3a" strokeWidth="4" strokeDasharray={289} strokeDashoffset={289 * (1 - held)} />
                   </svg>
                   <span className="label text-center text-[10px] leading-tight">
                     Hold
@@ -360,7 +363,7 @@ export default function IntroPortal({ onDone, onOpen }: { onDone: () => void; on
               </div>
 
               <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-5 md:p-8">
-                <span className="font-display text-xl font-bold tracking-[-0.06em] text-bone md:text-2xl">
+                <span className="font-display text-xl tracking-[-0.06em] text-bone md:text-2xl">
                   IDENTITY<span className="text-ink">.</span>
                 </span>
                 <span className="label max-w-[16ch] text-right text-bone/80">Press & hold anywhere to open your space</span>
