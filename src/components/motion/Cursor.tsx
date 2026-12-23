@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Custom cursor: a precise dot + a lagging ring that swells into a labelled
@@ -10,6 +11,8 @@ import { useEffect, useRef, useState } from "react";
 export default function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
+  // the photo editor uses the normal cursor
+  const off = usePathname() === "/rewind";
   const [enabled, setEnabled] = useState(false);
   const [label, setLabel] = useState("");
   const [mode, setMode] = useState<"idle" | "hover" | "label" | "down">("idle");
@@ -17,7 +20,7 @@ export default function Cursor() {
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine) and (hover: hover)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!mq.matches || reduced) return;
+    if (off || !mq.matches || reduced) return;
     setEnabled(true);
     document.documentElement.classList.add("has-cursor");
 
@@ -77,9 +80,9 @@ export default function Cursor() {
       window.removeEventListener("pointerup", up);
       document.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [off]);
 
-  if (!enabled) return null;
+  if (!enabled || off) return null;
   const size = mode === "label" ? 96 : mode === "hover" ? 56 : 34;
   return (
     <>

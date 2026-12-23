@@ -1,0 +1,1 @@
+{ "name": "Rewind", "short_name": "Rewind", "start_url": "/rewind", "scope": "/rewind", "display": "standalone", "background_color": "#0c0a09", "theme_color": "#0c0a09", "icons": [{ "src": "/rewind/icon.png", "sizes": "512x512", "type": "image/png" }] }

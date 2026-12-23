@@ -16,6 +16,7 @@ Cinematic personal-portfolio studio. Customers arrive from Instagram, fill in a 
 | `/pay/[id]` | UPI QR (`public/payment-qr.png`), copy UPI ID, "Pay with UPI app" deep link with ₹50 prefilled, UTR + screenshot |
 | `/status/[id]` | Private status page (unguessable UUID link): submission ID, verification status, delivery note, live link + share buttons |
 | `/p/[slug]` | The published portfolio. Reads **only** the public snapshot |
+| `/rewind` | Vintage photo editor. Runs entirely in the browser; photos are never uploaded |
 | `/admin` | Stats, search, filters, approve/reject, publish/unpublish, preview, edit, delete, settings |
 
 ### Payment safety
