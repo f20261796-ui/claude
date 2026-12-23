@@ -35,11 +35,11 @@ export const LOOKS: Look[] = [
   filter("r4", "Retro 4", "Retro 80s", 0),
   filter("r5", "Retro 5", "Retro 80s", 0),
   filter("r6", "Retro 6", "Retro 80s", 0),
-  lens("dream", "Dreamcam", { glow: [0.03, 0.65, 0.7] }),
+  lens("dream", "Dreamcam", { glow: [0.03, 0.45, 0.7] }),
   lens("golden", "Golden", { vignette: 0.6, stamp: true }),
-  lens("webcam", "Webcam", { glow: [0.03, 0, 0.35], speckle: 1 }),
+  lens("webcam", "Webcam", { speckle: 1 }),
   lens("silver", "Silver"),
-  lens("nightfall", "Nightfall", { glow: [0.012, 0.2, 0], frame: "strip", grain: 0.12 }),
+  lens("nightfall", "Nightfall", { frame: "strip", grain: 0.12 }),
   lens("lilac", "Lilac"),
   lens("butter", "Butter"),
   lens("quiet", "Quiet"),
@@ -52,7 +52,7 @@ export const LOOKS: Look[] = [
   lens("toybox", "Toybox", { ease: 0.4 }),
   lens("filmstrip", "Filmstrip", { frame: "strip" }),
   lens("studio", "Studio", { frame: "album" }),
-  lens("album", "Album", { glow: [0.012, 0.2, 0], frame: "album" }),
+  lens("album", "Album", { frame: "album" }),
 ];
 
 export const FILTERS = LOOKS.filter((l) => l.kind === "filter");
