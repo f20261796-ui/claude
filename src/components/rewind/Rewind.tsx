@@ -2,58 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./rewind.css";
+import Aura from "./Aura";
 import Camera from "./Camera";
+import Print from "./Print";
 import { Engine } from "@/lib/rewind/engine";
 import { compose, MAX_PIXELS } from "@/lib/rewind/compose";
-import { cropBox, defaultCrop, noAdjust, parseMixes, plainStyle, type Edit, type Mix, type Style } from "@/lib/rewind/edit";
+import { cropBox, defaultCrop, parseMixes, plainStyle, type Edit, type Mix, type Style } from "@/lib/rewind/edit";
+import { samplePhoto } from "@/lib/rewind/sample";
 import { ADJUST, EFFECTS, FILTERS, FRAMES, LENSES, OVERLAYS, RATIOS, getLook, type AdjustId, type Look } from "@/lib/rewind/looks";
 
 const TABS = ["Filters", "Lens", "Adjust", "Overlays", "Effects", "Crop", "Mixes"] as const;
 type Tab = (typeof TABS)[number];
 const STORE = "rewind:mixes";
-const firstStyle = (): Style => ({ ...plainStyle(), filter: "v2" });
-
-/** A sunset used on the home screen and as the sample photo. */
-function samplePhoto() {
-  const c = document.createElement("canvas");
-  c.width = 900;
-  c.height = 1200;
-  const x = c.getContext("2d")!;
-  const sky = x.createLinearGradient(0, 0, 0, 800);
-  [["0", "#31548a"], [".45", "#8f89a8"], [".75", "#e8a183"], ["1", "#ffd79a"]].forEach(([p, k]) => sky.addColorStop(+p, k));
-  x.fillStyle = sky;
-  x.fillRect(0, 0, 900, 1200);
-  const sun = x.createRadialGradient(610, 640, 20, 610, 640, 330);
-  sun.addColorStop(0, "#fffdf0"); sun.addColorStop(0.22, "#ffeeb8"); sun.addColorStop(1, "rgba(255,190,120,0)");
-  x.fillStyle = sun;
-  x.fillRect(0, 0, 900, 1200);
-  const ridge = (y: number, amp: number, f: number, color: string) => {
-    x.fillStyle = color;
-    x.beginPath();
-    x.moveTo(0, 1200);
-    for (let i = 0; i <= 900; i += 6) x.lineTo(i, y + Math.sin(i * f) * amp + Math.sin(i * f * 2.7 + 2) * amp * 0.4);
-    x.lineTo(900, 1200);
-    x.fill();
-  };
-  ridge(790, 34, 0.007, "#8c7f98");
-  ridge(870, 40, 0.0055, "#5d6b62");
-  ridge(980, 26, 0.009, "#38533c");
-  // a road, a red car and power lines
-  x.fillStyle = "#4b4a50";
-  x.beginPath(); x.moveTo(250, 1200); x.lineTo(520, 985); x.lineTo(560, 985); x.lineTo(720, 1200); x.fill();
-  x.fillStyle = "#c22f35";
-  x.beginPath(); x.roundRect(430, 1040, 150, 62, 14); x.fill();
-  x.beginPath(); x.roundRect(456, 1004, 98, 52, 16); x.fill();
-  x.fillStyle = "#27303a"; x.fillRect(468, 1014, 74, 26);
-  x.fillStyle = "#fff3c9"; x.fillRect(438, 1056, 22, 12); x.fillRect(550, 1056, 22, 12);
-  x.fillStyle = "#17181b"; x.fillRect(444, 1098, 26, 16); x.fillRect(540, 1098, 26, 16);
-  x.strokeStyle = "#20242c";
-  x.lineWidth = 9;
-  x.beginPath(); x.moveTo(150, 1110); x.lineTo(150, 420); x.moveTo(85, 480); x.lineTo(215, 480); x.stroke();
-  x.lineWidth = 2.5;
-  for (const px of [90, 210]) { x.beginPath(); x.moveTo(px, 480); x.quadraticCurveTo(560, 640, 900, 400 + px / 2); x.stroke(); }
-  return c;
-}
 
 async function loadPhoto(file: File) {
   let img: ImageBitmap | HTMLImageElement;
@@ -92,7 +52,7 @@ export default function Rewind() {
   const [screen, setScreen] = useState<"home" | "camera" | "edit">("home");
   const [error, setError] = useState("");
   const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);
-  const [style, setStyle] = useState<Style>(firstStyle);
+  const [style, setStyle] = useState<Style>(plainStyle);
   const [crop, setCrop] = useState(defaultCrop);
   const [tab, setTab] = useState<Tab>("Filters");
   const [knob, setKnob] = useState<AdjustId>("exposure");
@@ -103,7 +63,6 @@ export default function Rewind() {
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
   const view = useRef<HTMLCanvasElement>(null);
-  const hero = useRef<HTMLCanvasElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const thumbs = useRef(new Map<string, HTMLCanvasElement>());
   const drag = useRef<{ x: number; y: number; cx: number; cy: number } | null>(null);
@@ -121,24 +80,6 @@ export default function Rewind() {
 
   const patch = useCallback((p: Partial<Style>) => setStyle((s) => ({ ...s, ...p })), []);
   const edit: Edit = useMemo(() => ({ ...style, crop }), [style, crop]);
-
-  // home screen: the sample photo, developing into a new look every few seconds
-  useEffect(() => {
-    if (!engine || screen !== "home" || !hero.current) return;
-    const out = hero.current;
-    engine.setSource(samplePhoto());
-    const order = ["v2", "dream", "r1", "v7", "golden", "r5"];
-    let i = 0;
-    const draw = () => {
-      const l = getLook(order[i++ % order.length])!;
-      compose(engine, out, { ...plainStyle(), [l.kind]: l.id, stamp: true, adjust: { ...noAdjust(), grain: 25 }, crop: defaultCrop() }, { maxPixels: 700_000 });
-      out.dataset.look = l.name;
-    };
-    draw();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(draw, 2600);
-    return () => clearInterval(id);
-  }, [engine, screen, version]);
 
   useEffect(() => {
     if (engine && photo && screen === "edit") engine.setSource(photo);
@@ -248,7 +189,8 @@ export default function Rewind() {
     return (
       <main className="rw rw-home" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (engine) pick(e.dataTransfer.files[0]); }}>
         {input}
-        <div className="rw-print"><canvas ref={hero} width={900} height={1200} role="img" aria-label="Sample photo shown in changing vintage looks" /></div>
+        <Aura />
+        <Print engine={engine} version={version} />
         <div className="rw-intro">
           <h1>Rewind</h1>
           <p>Make today&rsquo;s photo look like you found it in a drawer.</p>
@@ -257,7 +199,12 @@ export default function Rewind() {
             <button className="rw-second" disabled={!engine} onClick={() => setScreen("camera")}>Open camera</button>
           </div>
           <button className="rw-link" disabled={!engine} onClick={() => open(samplePhoto())}>Try it on the sample photo</button>
-          {error ? <p className="rw-error" role="alert">{error}</p> : <p className="rw-small">Photos stay on your device.</p>}
+          {error ? <p className="rw-error" role="alert">{error}</p> : (
+            <p className="rw-safe">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="currentColor" /><path d="M6.8 9V6.5a3.2 3.2 0 0 1 6.4 0V9" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg>
+              <span>Photos never leave your device. No account needed.</span>
+            </p>
+          )}
         </div>
       </main>
     );
@@ -295,7 +242,10 @@ export default function Rewind() {
           onPointerUp={() => { setComparing(false); drag.current = null; }}
           onPointerCancel={() => { setComparing(false); drag.current = null; }}
           onPointerLeave={() => setComparing(false)} />
-        <button className="rw-compare" aria-pressed={comparing} onPointerDown={() => setComparing(true)} onPointerUp={() => setComparing(false)} onPointerLeave={() => setComparing(false)} onPointerCancel={() => setComparing(false)}
+        {(style.lens || style.filter) && (
+          <span key={`${style.filter}-${style.lens}`} className="rw-name" aria-hidden="true">{[getLook(style.filter)?.name, getLook(style.lens)?.name].filter(Boolean).join(" + ")}</span>
+        )}
+        <button className="rw-compare rw-glass" aria-pressed={comparing} onPointerDown={() => setComparing(true)} onPointerUp={() => setComparing(false)} onPointerLeave={() => setComparing(false)} onPointerCancel={() => setComparing(false)}
           onKeyDown={(e) => (e.key === " " || e.key === "Enter") && setComparing(true)} onKeyUp={() => setComparing(false)} onContextMenu={(e) => e.preventDefault()}>
           {comparing ? "Before" : "Hold to compare"}
         </button>

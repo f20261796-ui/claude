@@ -21,7 +21,7 @@ export type Mix = { id: string; name: string; style: Style };
 export const noAdjust = () => Object.fromEntries(ADJUST.map((a) => [a.id, 0])) as Record<AdjustId, number>;
 export const defaultCrop = (): Crop => ({ ratio: 0, rot: 0, flip: false, zoom: 1, cx: 0.5, cy: 0.5 });
 export const plainStyle = (): Style => ({
-  filter: null, filterAmt: 100, lens: null, lensAmt: 80, adjust: noAdjust(),
+  filter: null, filterAmt: 100, lens: null, lensAmt: 100, adjust: noAdjust(),
   overlay: null, overlayAmt: 70, effect: null, effectAmt: 60, frame: "none", stamp: false,
 });
 

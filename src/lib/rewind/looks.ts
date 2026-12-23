@@ -8,13 +8,17 @@ export type Look = {
   /** glow radius (fraction of width), glow strength, soft focus 0..1 */
   glow?: [number, number, number];
   grain?: number;
+  /** coarse coloured noise, like a cheap webcam */
+  speckle?: number;
   vignette?: number;
+  /** share of the lens colour to drop when a filter is on too (for tables that include a filter's look) */
+  ease?: number;
   frame?: FrameKind;
   stamp?: boolean;
 };
 
 const filter = (id: string, name: string, group: "Vintage" | "Retro 80s", grain: number): Look => ({ id, name, kind: "filter", group, grain });
-const lens = (id: string, name: string, o: Partial<Look> = {}): Look => ({ id, name, kind: "lens", group: "Lens", grain: 0.3, ...o });
+const lens = (id: string, name: string, o: Partial<Look> = {}): Look => ({ id, name, kind: "lens", group: "Lens", ...o });
 
 /** Order matters: it is the order of the colour tables in public/rewind/looks.bin. */
 export const LOOKS: Look[] = [
@@ -31,17 +35,24 @@ export const LOOKS: Look[] = [
   filter("r4", "Retro 4", "Retro 80s", 0),
   filter("r5", "Retro 5", "Retro 80s", 0),
   filter("r6", "Retro 6", "Retro 80s", 0),
-  lens("dream", "Dreamcam", { glow: [0.03, 0.7, 0.5], grain: 0.35 }),
-  lens("golden", "Golden", { glow: [0.03, 0.15, 0.3], vignette: 0.45, stamp: true }),
-  lens("sunbleach", "Sunbleach", { grain: 0.4 }),
-  lens("digicam", "Digicam", { glow: [0.012, 0.35, 0], grain: 0.4 }),
-  lens("infrared", "Infrared"),
+  lens("dream", "Dreamcam", { glow: [0.03, 0.65, 0.7] }),
+  lens("golden", "Golden", { vignette: 0.6, stamp: true }),
+  lens("webcam", "Webcam", { glow: [0.03, 0, 0.35], speckle: 1 }),
+  lens("silver", "Silver"),
+  lens("nightfall", "Nightfall", { glow: [0.012, 0.2, 0], frame: "strip", grain: 0.12 }),
+  lens("lilac", "Lilac"),
+  lens("butter", "Butter"),
+  lens("quiet", "Quiet"),
+  lens("everyday", "Everyday"),
+  lens("sunbleach", "Sunbleach"),
+  lens("digicam", "Digicam"),
+  lens("infrared", "Infrared", { ease: 0.4 }),
   lens("super8", "Super 8", { frame: "sprocket" }),
   lens("shade", "Shade"),
-  lens("toybox", "Toybox"),
+  lens("toybox", "Toybox", { ease: 0.4 }),
   lens("filmstrip", "Filmstrip", { frame: "strip" }),
   lens("studio", "Studio", { frame: "album" }),
-  lens("album", "Album", { frame: "album" }),
+  lens("album", "Album", { glow: [0.012, 0.2, 0], frame: "album" }),
 ];
 
 export const FILTERS = LOOKS.filter((l) => l.kind === "filter");

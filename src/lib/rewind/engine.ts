@@ -42,7 +42,7 @@ void main(){
 
 const FINISH = `${HEAD}
 uniform sampler2D img, softImg, glowImg; uniform sampler3D lut;
-uniform float amt, glow, softness, fade, vignette, grain, fringe, aspect, seed, overlayAmt, effectAmt;
+uniform float amt, glow, softness, fade, vignette, grain, speckle, fringe, aspect, seed, overlayAmt, effectAmt;
 uniform int overlay, effect;
 float hash(vec2 p){ p += seed*17.; vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
@@ -86,6 +86,8 @@ void main(){
   c *= 1.-vignette*.85*smoothstep(.25,.85,length(c0*vec2(1.,1.05)));
   float g = noise(q*1050.)*.6+noise(q*560.+31.)*.4-.5; float l=luma(c);
   c += g*grain*.42*(1.-.65*l);
+  if(speckle>0.){ vec2 k=q*270.; vec3 n=vec3(noise(k+7.),noise(k+61.),noise(k+127.))-.5; float sh=noise(k+211.)-.5;
+    c += (n*.8+sh*.6)*speckle*.27*(.25+.75*smoothstep(.25,.85,l)); }
   o = vec4(clamp(c,0.,1.), 1.);
 }`;
 
@@ -266,8 +268,8 @@ export class Engine {
 
     const overlays = ["dust", "scratches", "leakWarm", "leakPink", "leakSide"], effects = ["paper", "creased", "plastic", "tape"];
     this.pass("finish", null, { img: A.tex, softImg: softTex, glowImg: glowTex }, lookIndex(e.lens), {
-      // lens tables already hold a complete look, so ease them off on top of a filter
-      amt: lensAmt * (filter ? 1 - 0.4 * filterAmt : 1),
+      amt: lensAmt * (1 - (lens?.ease ?? 0) * filterAmt),
+      speckle: (lens?.speckle ?? 0) * lensAmt,
       glow, softness, fade: a("fade"), fringe: a("fringe"), aspect: h / w, seed,
       vignette: Math.min(1, a("vignette") + (lens?.vignette ?? 0) * lensAmt),
       grain: Math.min(1, a("grain") + Math.max((lens?.grain ?? 0) * lensAmt, (filter?.grain ?? 0) * filterAmt)),

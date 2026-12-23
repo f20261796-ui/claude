@@ -12,9 +12,10 @@
 3. Server-side processing. Slower, costs money, and photos would leave the phone.
 
 ## How it works
-- `public/rewind/looks.bin`: 24 colour tables (17x17x17 RGB), one per look, in the order of `LOOKS` in `src/lib/rewind/looks.ts`. They were fitted from before/after screenshots. Colours in the skin range are limited so they never come out redder than they went in (filters only).
+- `public/rewind/looks.bin`: 31 colour tables (17x17x17 RGB), one per look, in the order of `LOOKS` in `src/lib/rewind/looks.ts`. They were fitted from before/after screenshots. Colours in the skin range are limited so they never come out redder than they went in (filters only).
 - `engine.ts`: adjust and filter, then glow and softness, then lens colour, textures and grain. Texture and glow sizes scale with the photo, so the preview matches the saved file.
 - `compose.ts`: borders and date stamp, drawn on a 2D canvas.
-- Lens tables already contain a full look, so their colour is reduced when a filter is also on.
+- Lenses were fitted from lens-only screenshots against an estimated original (the median of the most neutral lenses), except Infrared and Toybox. Those two came from shots with a filter on, so `ease` reduces them when a filter is also used.
+- `Aura.tsx` and `Print.tsx` (home screen only) are calm versions of the owner's Playground pieces Aura, Before / After, Liquid Chrome and Liquid Glass. They hold still with reduced motion, and nothing animated ever covers the photo being edited.
 - Exports are capped at 16 megapixels, the iPhone browser canvas limit.
 - The site blocks camera access globally; `next.config.ts` allows it for `/rewind` only. Link to it with a plain `<a>` so that header applies.
