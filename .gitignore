@@ -43,3 +43,7 @@ next-env.d.ts
 
 # local previews / backups (not part of the app)
 /preview/
+
+# glasses: Wi-Fi password and server password
+/glasses/firmware/glasses/config.h
+/glasses/server/node_modules
