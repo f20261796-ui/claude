@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Buddy</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#cfd6d2, #3b4541); --accent: light-dark(#17624a, #7fd1b0); }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 2rem 1rem; background: light-dark(#f7f9f8, #141a17); color: light-dark(#17211d, #e6ece9); }
+  h1 { font-size: 1.6rem; margin: 0 0 1.5rem; }
+  label { display: block; font-weight: 600; margin-bottom: 1rem; }
+  input, textarea { display: block; box-sizing: border-box; width: 100%; margin-top: .3rem; padding: .6rem; font: inherit; font-weight: 400; color: inherit; background: light-dark(#fff, #1d2521); border: 1px solid var(--line); border-radius: 6px; }
+  button { font: inherit; font-weight: 600; padding: .6rem 1.1rem; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+  button.main { background: var(--accent); color: light-dark(#fff, #10201a); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #status { font-weight: 600; margin: 1.2rem 0 .3rem; }
+  #error { color: light-dark(#a3261b, #ff9d92); min-height: 1.5em; margin: 0; }
+  #log { border-top: 1px solid var(--line); margin-top: 1rem; overflow-wrap: anywhere; }
+  #log p { margin: .7rem 0; }
+  #log .coach { color: var(--accent); font-weight: 600; }
+  #live { opacity: .7; }
+  #recap { white-space: pre-wrap; }
+  small { display: block; margin-top: 2rem; opacity: .8; }
+  [hidden] { display: none !important; }
+</style>
+<h1>Study Buddy</h1>
+<label>What are you studying?<input id="goal" placeholder="Thermodynamics, for Friday's test"></label>
+<label>Your notes (optional)<textarea id="notes" rows="5"></textarea></label>
+<button id="toggle" class="main">Start listening</button>
+<button id="finish" hidden>End and recap</button>
+<p id="status" role="status">Not listening</p>
+<p id="error" role="alert"></p>
+<section id="recapBox" hidden><h2>Recap</h2><p id="recap"></p></section>
+<div id="log"></div>
+<p id="live"></p>
+<small>While this is on, your browser's speech service turns the audio into text (Chrome uses Google's servers), and the text goes to Claude. Pause it when other people are talking, and don't use it in exams.</small>
+<script>
+const $ = (id) => document.getElementById(id);
+const PAUSE_MS = 1800, QUIET_MS = 4 * 60_000;
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let on = false, speaking = false, busy = false, session = 0;
+let log = [], pending = "", pauseTimer, quietTimer, rec;
+
+for (const id of ["goal", "notes"]) {
+  $(id).value = localStorage.getItem(id) || "";
+  $(id).oninput = () => localStorage.setItem(id, $(id).value);
+}
+
+function show() {
+  $("toggle").textContent = on ? "Pause" : log.length ? "Resume" : "Start listening";
+  $("finish").hidden = !log.length;
+  $("status").textContent = !on ? (log.length ? "Paused" : "Not listening") : speaking ? "Speaking" : busy ? "Thinking" : "Listening";
+}
+function add(who, text) {
+  log.push({ who, text });
+  const p = document.createElement("p");
+  p.className = who;
+  p.textContent = text;
+  $("log").append(p);
+  p.scrollIntoView({ block: "nearest" });
+}
+async function post(url, extra) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ goal: $("goal").value, notes: $("notes").value, log, ...extra }),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error);
+  return body;
+}
+
+function say(text) {
+  add("coach", text);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = navigator.language;
+  speaking = true;
+  // The mic is off while it talks, so it can't hear itself.
+  rec?.abort();
+  let ended = false;
+  const done = () => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(guard);
+    speaking = false;
+    if (on) { listen(); armQuiet(); }
+    show();
+  };
+  // Some browsers never fire onend.
+  const guard = setTimeout(() => { speechSynthesis.cancel(); done(); }, 8000 + text.length * 120);
+  u.onend = u.onerror = done;
+  speechSynthesis.speak(u);
+  show();
+}
+
+function armQuiet() {
+  clearTimeout(quietTimer);
+  quietTimer = setTimeout(() => consult("quiet"), QUIET_MS);
+}
+function armPause() {
+  clearTimeout(pauseTimer);
+  pauseTimer = setTimeout(() => consult("pause"), PAUSE_MS);
+}
+async function consult(event) {
+  if (!on || busy || speaking) return;
+  if (event === "pause") {
+    if (!pending.trim()) return;
+    add("mic", pending.trim());
+    pending = "";
+    $("live").textContent = "";
+  }
+  const mine = session;
+  busy = true;
+  show();
+  try {
+    const { say: words } = await post("/api/listen", { event });
+    if (mine !== session) return;
+    $("error").textContent = "";
+    // If you started talking again, your new words go first.
+    if (words && on && !pending.trim()) say(words);
+  } catch (e) {
+    if (mine === session) $("error").textContent = e.message;
+  } finally {
+    if (mine === session) {
+      busy = false;
+      show();
+      if (pending.trim() && on) armPause();
+    }
+  }
+}
+
+function listen() {
+  const r = rec = new Recognition();
+  r.continuous = true;
+  r.interimResults = true;
+  r.lang = navigator.language;
+  r.onresult = (e) => {
+    if (r !== rec || !on || speaking) return;
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) pending += " " + t; else interim += t;
+    }
+    $("live").textContent = pending + " " + interim;
+    armQuiet();
+    if (interim) clearTimeout(pauseTimer); else armPause();
+  };
+  r.onerror = (e) => {
+    if (r !== rec || e.error === "no-speech" || e.error === "aborted") return;
+    $("error").textContent = {
+      "not-allowed": "Microphone blocked. Allow it from the address bar, then start again.",
+      "audio-capture": "No microphone found. Connect your earphones, then start again.",
+      network: "The browser's speech service can't be reached. Check your internet, then resume.",
+    }[e.error] || `Speech recognition failed: ${e.error}`;
+    pause();
+  };
+  // Browsers end recognition every so often; start again while switched on.
+  r.onend = () => {
+    if (r !== rec || !on || speaking) return;
+    if (pending.trim()) armPause();
+    setTimeout(() => { if (r === rec && on && !speaking) listen(); }, 300);
+  };
+  r.start();
+}
+function pause() {
+  on = false;
+  clearTimeout(pauseTimer);
+  clearTimeout(quietTimer);
+  if (pending.trim()) add("mic", pending.trim());
+  pending = "";
+  $("live").textContent = "";
+  const r = rec;
+  rec = null;
+  r?.abort();
+  speechSynthesis.cancel();
+  session++;
+  busy = speaking = false;
+  show();
+}
+
+$("toggle").onclick = () => {
+  if (on) return pause();
+  $("error").textContent = "";
+  $("recapBox").hidden = true;
+  on = true;
+  if (log.length) { listen(); armQuiet(); show(); }
+  else say("I'm listening. Think out loud, and I'll step in when it helps.");
+};
+$("finish").onclick = async () => {
+  pause();
+  $("error").textContent = "";
+  $("finish").disabled = $("toggle").disabled = true;
+  $("status").textContent = "Writing your recap";
+  try {
+    $("recap").textContent = (await post("/api/recap")).recap;
+    $("recapBox").hidden = false;
+    log = [];
+    $("log").replaceChildren();
+  } catch (e) {
+    $("error").textContent = e.message;
+  } finally {
+    $("finish").disabled = $("toggle").disabled = false;
+    show();
+  }
+};
+if (!Recognition) {
+  $("toggle").disabled = true;
+  $("error").textContent = "This browser can't do speech recognition. Open this page in Chrome.";
+}
+</script>
+</html>
