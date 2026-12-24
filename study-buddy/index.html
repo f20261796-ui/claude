@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study Buddy</title>
+<title>Buddy</title>
 <style>
   :root { color-scheme: light dark; --line: light-dark(#cfd6d2, #3b4541); --accent: light-dark(#17624a, #7fd1b0); }
   body { font: 17px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 2rem 1rem; background: light-dark(#f7f9f8, #141a17); color: light-dark(#17211d, #e6ece9); }
@@ -16,116 +16,156 @@
   #error { color: light-dark(#a3261b, #ff9d92); min-height: 1.5em; margin: 0; }
   #log { border-top: 1px solid var(--line); margin-top: 1rem; overflow-wrap: anywhere; }
   #log p { margin: .7rem 0; }
-  #log .coach { color: var(--accent); font-weight: 600; }
+  #log .buddy { color: var(--accent); font-weight: 600; }
   #live { opacity: .7; }
-  #recap { white-space: pre-wrap; }
   small { display: block; margin-top: 2rem; opacity: .8; }
   [hidden] { display: none !important; }
 </style>
-<h1>Study Buddy</h1>
-<label>What are you studying?<input id="goal" placeholder="Thermodynamics, for Friday's test"></label>
-<label>Your notes (optional)<textarea id="notes" rows="5"></textarea></label>
+<h1>Buddy</h1>
+<label>Anything it should know, such as your notes (optional)<textarea id="about" rows="4"></textarea></label>
 <button id="toggle" class="main">Start listening</button>
-<button id="finish" hidden>End and recap</button>
+<button id="help" hidden>Help me now</button>
 <p id="status" role="status">Not listening</p>
 <p id="error" role="alert"></p>
-<section id="recapBox" hidden><h2>Recap</h2><p id="recap"></p></section>
 <div id="log"></div>
 <p id="live"></p>
-<small>While this is on, your browser's speech service turns the audio into text (Chrome uses Google's servers), and the text goes to Claude. Pause it when other people are talking, and don't use it in exams.</small>
+<small>Tap your earphones (play/pause), press Space or use the button to get help. Tap while it is talking to interrupt it. This page keeps the last 10 minutes and sends them to Claude only when you tap. While listening is on, your browser's speech service hears everything (Chrome uses Google's servers), so tell people around you or pause it. Don't use it in exams.</small>
 <script>
 const $ = (id) => document.getElementById(id);
-const PAUSE_MS = 1800, QUIET_MS = 4 * 60_000;
+const KEEP_MS = 10 * 60_000;   // how much it remembers
+const ASK_MS = 4000;           // after a tap, how long to wait for you to start speaking
+const PAUSE_MS = 1800;         // a pause this long means you've finished asking
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-let on = false, speaking = false, busy = false, session = 0;
-let log = [], pending = "", pauseTimer, quietTimer, rec;
+// off | listening | asking (tapped, hearing your question) | thinking | speaking
+let state = "off", session = 0, interrupted = false;
+let log = [], interim = "", rec, askTimer, stopSpeech;
 
-for (const id of ["goal", "notes"]) {
-  $(id).value = localStorage.getItem(id) || "";
-  $(id).oninput = () => localStorage.setItem(id, $(id).value);
+$("about").value = localStorage.getItem("about") || "";
+$("about").oninput = () => localStorage.setItem("about", $("about").value);
+
+function set(next) {
+  state = next;
+  $("toggle").textContent = state === "off" ? "Start listening" : "Stop listening";
+  $("help").hidden = state === "off";
+  $("status").textContent = { off: "Not listening", listening: "Listening. Tap for help", asking: "Go ahead, I'm listening", thinking: "Thinking", speaking: "Speaking" }[state];
 }
 
-function show() {
-  $("toggle").textContent = on ? "Pause" : log.length ? "Resume" : "Start listening";
-  $("finish").hidden = !log.length;
-  $("status").textContent = !on ? (log.length ? "Paused" : "Not listening") : speaking ? "Speaking" : busy ? "Thinking" : "Listening";
+function add(who, text = "") {
+  const el = document.createElement("p");
+  el.className = who;
+  el.textContent = who === "tap" ? "Tapped" : text;
+  $("log").append(el);
+  el.scrollIntoView({ block: "nearest" });
+  log.push({ who, text, at: Date.now(), el });
 }
-function add(who, text) {
-  log.push({ who, text });
-  const p = document.createElement("p");
-  p.className = who;
-  p.textContent = text;
-  $("log").append(p);
-  p.scrollIntoView({ block: "nearest" });
+function forget() {
+  while (log.length && log[0].at < Date.now() - KEEP_MS) log.shift().el.remove();
 }
-async function post(url, extra) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ goal: $("goal").value, notes: $("notes").value, log, ...extra }),
-  });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error);
-  return body;
+setInterval(forget, 10_000);
+function keepInterim() {
+  if (interim.trim()) add("mic", interim.trim());
+  interim = "";
+  $("live").textContent = "";
+}
+
+// Earphone taps arrive as play/pause, but only for a page that is playing something, so loop silence.
+const silence = new Audio(URL.createObjectURL(silentWav(10)));
+silence.loop = true;
+function silentWav(seconds) {
+  const rate = 8000, n = rate * seconds, v = new DataView(new ArrayBuffer(44 + n));
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + n, true); str(8, "WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  str(36, "data"); v.setUint32(40, n, true);
+  new Uint8Array(v.buffer, 44).fill(128);
+  return new Blob([v], { type: "audio/wav" });
+}
+function catchTaps() {
+  silence.play().catch(() => { $("error").textContent = "Earphone taps may not work. Use Space or the button."; });
+  if (!navigator.mediaSession) return;
+  navigator.mediaSession.metadata = new MediaMetadata({ title: "Buddy: tap for help" });
+  navigator.mediaSession.playbackState = "playing";
+  for (const action of ["play", "pause"]) navigator.mediaSession.setActionHandler(action, tap);
+}
+silence.onpause = () => { if (state !== "off") silence.play().catch(() => {}); };
+
+let audio;
+function beep() {
+  audio ||= new AudioContext();
+  const o = audio.createOscillator(), g = audio.createGain();
+  g.gain.value = 0.1;
+  o.frequency.value = 880;
+  o.connect(g).connect(audio.destination);
+  o.start();
+  o.stop(audio.currentTime + 0.12);
+}
+
+function tap() {
+  if (state === "off" || state === "thinking") return;
+  if (state === "asking") return ask();   // second tap: send it now
+  interrupted = state === "speaking";
+  if (interrupted) stopSpeech();
+  keepInterim();
+  add("tap");
+  beep();
+  set("asking");
+  waitToAsk(ASK_MS);
+}
+function waitToAsk(ms) {
+  clearTimeout(askTimer);
+  askTimer = setTimeout(ask, ms);
+}
+async function ask() {
+  clearTimeout(askTimer);
+  keepInterim();
+  // Tapping just to shut it up shouldn't start another answer.
+  if (interrupted && log.at(-1)?.who === "tap") return set("listening");
+  forget();
+  set("thinking");
+  const mine = session;
+  let words;
+  try {
+    const res = await fetch("/api/help", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ about: $("about").value, log: log.map(({ who, text }) => ({ who, text })) }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error);
+    words = body.say;
+    if (mine === session) $("error").textContent = "";
+  } catch (e) {
+    if (mine !== session) return;
+    $("error").textContent = e.message;
+    return say("Sorry, that didn't work. The reason is on the screen.");
+  }
+  if (mine !== session) return;
+  add("buddy", words);
+  say(words);
 }
 
 function say(text) {
-  add("coach", text);
+  keepInterim();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = navigator.language;
-  speaking = true;
-  // The mic is off while it talks, so it can't hear itself.
+  set("speaking");
+  // Stop listening while it talks, so it can't hear itself.
   rec?.abort();
   let ended = false;
   const done = () => {
     if (ended) return;
     ended = true;
     clearTimeout(guard);
-    speaking = false;
-    if (on) { listen(); armQuiet(); }
-    show();
+    if (state !== "speaking") return;
+    set("listening");
+    listen();
   };
+  stopSpeech = () => { done(); speechSynthesis.cancel(); };
   // Some browsers never fire onend.
-  const guard = setTimeout(() => { speechSynthesis.cancel(); done(); }, 8000 + text.length * 120);
+  const guard = setTimeout(() => stopSpeech(), 8000 + text.length * 120);
   u.onend = u.onerror = done;
   speechSynthesis.speak(u);
-  show();
-}
-
-function armQuiet() {
-  clearTimeout(quietTimer);
-  quietTimer = setTimeout(() => consult("quiet"), QUIET_MS);
-}
-function armPause() {
-  clearTimeout(pauseTimer);
-  pauseTimer = setTimeout(() => consult("pause"), PAUSE_MS);
-}
-async function consult(event) {
-  if (!on || busy || speaking) return;
-  if (event === "pause") {
-    if (!pending.trim()) return;
-    add("mic", pending.trim());
-    pending = "";
-    $("live").textContent = "";
-  }
-  const mine = session;
-  busy = true;
-  show();
-  try {
-    const { say: words } = await post("/api/listen", { event });
-    if (mine !== session) return;
-    $("error").textContent = "";
-    // If you started talking again, your new words go first.
-    if (words && on && !pending.trim()) say(words);
-  } catch (e) {
-    if (mine === session) $("error").textContent = e.message;
-  } finally {
-    if (mine === session) {
-      busy = false;
-      show();
-      if (pending.trim() && on) armPause();
-    }
-  }
 }
 
 function listen() {
@@ -134,74 +174,59 @@ function listen() {
   r.interimResults = true;
   r.lang = navigator.language;
   r.onresult = (e) => {
-    if (r !== rec || !on || speaking) return;
-    let interim = "";
+    if (r !== rec || state === "off" || state === "speaking") return;
+    interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const t = e.results[i][0].transcript;
-      if (e.results[i].isFinal) pending += " " + t; else interim += t;
+      if (!e.results[i].isFinal) interim += t;
+      else if (t.trim()) add("mic", t.trim());
     }
-    $("live").textContent = pending + " " + interim;
-    armQuiet();
-    if (interim) clearTimeout(pauseTimer); else armPause();
+    $("live").textContent = interim;
+    if (state === "asking") waitToAsk(interim ? ASK_MS : PAUSE_MS);
   };
   r.onerror = (e) => {
     if (r !== rec || e.error === "no-speech" || e.error === "aborted") return;
+    stop();
     $("error").textContent = {
       "not-allowed": "Microphone blocked. Allow it from the address bar, then start again.",
-      "audio-capture": "No microphone found. Connect your earphones, then start again.",
-      network: "The browser's speech service can't be reached. Check your internet, then resume.",
+      "audio-capture": "No microphone found. Connect one, then start again.",
+      network: "The browser's speech service can't be reached. Check your internet, then start again.",
     }[e.error] || `Speech recognition failed: ${e.error}`;
-    pause();
   };
   // Browsers end recognition every so often; start again while switched on.
   r.onend = () => {
-    if (r !== rec || !on || speaking) return;
-    if (pending.trim()) armPause();
-    setTimeout(() => { if (r === rec && on && !speaking) listen(); }, 300);
+    if (r !== rec || state === "off" || state === "speaking") return;
+    keepInterim();
+    setTimeout(() => { if (r === rec && state !== "off" && state !== "speaking") listen(); }, 300);
   };
   r.start();
 }
-function pause() {
-  on = false;
-  clearTimeout(pauseTimer);
-  clearTimeout(quietTimer);
-  if (pending.trim()) add("mic", pending.trim());
-  pending = "";
-  $("live").textContent = "";
+function stop() {
+  session++;
+  clearTimeout(askTimer);
+  set("off");
   const r = rec;
   rec = null;
   r?.abort();
   speechSynthesis.cancel();
-  session++;
-  busy = speaking = false;
-  show();
+  silence.pause();
+  interim = $("live").textContent = "";
+  log = [];
+  $("log").replaceChildren();
 }
 
 $("toggle").onclick = () => {
-  if (on) return pause();
+  if (state !== "off") return stop();
   $("error").textContent = "";
-  $("recapBox").hidden = true;
-  on = true;
-  if (log.length) { listen(); armQuiet(); show(); }
-  else say("I'm listening. Think out loud, and I'll step in when it helps.");
+  catchTaps();
+  say("I'm listening. Tap when you need me.");
 };
-$("finish").onclick = async () => {
-  pause();
-  $("error").textContent = "";
-  $("finish").disabled = $("toggle").disabled = true;
-  $("status").textContent = "Writing your recap";
-  try {
-    $("recap").textContent = (await post("/api/recap")).recap;
-    $("recapBox").hidden = false;
-    log = [];
-    $("log").replaceChildren();
-  } catch (e) {
-    $("error").textContent = e.message;
-  } finally {
-    $("finish").disabled = $("toggle").disabled = false;
-    show();
-  }
-};
+$("help").onclick = tap;
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || e.repeat || e.target.closest("textarea, button")) return;
+  e.preventDefault();
+  tap();
+});
 if (!Recognition) {
   $("toggle").disabled = true;
   $("error").textContent = "This browser can't do speech recognition. Open this page in Chrome.";
